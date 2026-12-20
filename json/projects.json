@@ -1,0 +1,66 @@
+{
+    "projects": [
+        {
+            "name": "Game engine",
+            "description": "A full game engine written in C++ and OpenGL.",
+            "language": "C++",
+            "status": "wip",
+            "images": [
+                "img/3DMotor.pngs"
+            ],
+            "url": "https://github.com/tean327/3DMotor",
+            "topics": [
+                "game",
+                "opengl",
+                "engine"
+            ]
+        },
+        {
+            "name": "HTTP server",
+            "description": "A complete HTTP server built from scratch to learn how the web works underneath.",
+            "language": "C",
+            "status": "wip",
+            "url": "https://github.com/tean327/HttpServer",
+            "topics": [
+                "http",
+                "server",
+                "networking"
+            ]
+        },
+        {
+            "name": "Chess Engine",
+            "description": "A complete chess engine that features PvP, PvB and BvB.",
+            "full-desc": "This project was made as a final project for my development class in my first year of BUT. A classmate and I made it. The bot is implemented using the negamax algorithm.",
+            "language": "Java",
+            "status": "wip",
+            "images": [
+                "",
+                ""
+            ],
+            "url": "https://github.com/ProjetsEtudiants/Sae_Dev_S1",
+            "topics": [
+                "Java",
+                "Bot programming",
+                "Optimisation"
+            ]
+        },
+        {
+            "name": "Raycaster Engine",
+            "description": "A raycaster based fps just like in the 90's.",
+            "full-desc": "In this project I'm trying to recreate the famous game Wolfenstein using C and OpenGL. For now I have a playable character with collision onto the grid, the rays and the 3D working for both Linux and Windows system, I can shoot at the ennemies and the ennemies can kill me.",
+            "language": "C",
+            "status": "wip",
+            "images": [
+                "",
+                ""
+            ],
+            "url": "https://github.com/tean327/Wolfenstein",
+            "topics": [
+                "C",
+                "Game dev",
+                "OpenGL",
+                "Low Level"
+            ]
+        }
+    ]
+}

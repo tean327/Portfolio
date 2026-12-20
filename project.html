@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Project — Etan Grimault</title>
+    <meta name="description" content="Project details by Etan Grimault.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=Caveat:wght@600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/index.css">
+    <link rel="stylesheet" href="css/project.css">
+</head>
+
+<body>
+
+    <header class="bar">
+        <div class="wrap">
+            <a class="brand" href="index.html">Etan Grimault</a>
+            <nav aria-label="Primary">
+                <a class="hide-sm" href="index.html#work">Work</a>
+                <a class="hide-sm" href="index.html#stack">Stack</a>
+                <a class="hide-sm" href="index.html#about">About</a>
+                <a href="index.html#contact">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="top">
+        <div class="wrap project" id="project" aria-live="polite">
+            <p class="state">Loading project…</p>
+        </div>
+    </main>
+
+    <dialog id="lightbox" aria-label="Image viewer">
+        <button type="button" class="lb-close" id="lbClose">Close</button>
+        <img id="lbImg" alt="">
+    </dialog>
+
+    <footer>
+        <div class="wrap">
+            <span id="year"></span> Etan Grimault (tean327).
+        </div>
+    </footer>
+
+    <script src="js/project.js"></script>
+</body>
+
+</html>

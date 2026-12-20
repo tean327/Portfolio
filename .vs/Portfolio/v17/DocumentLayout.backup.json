@@ -3,12 +3,12 @@
   "WorkspaceRootPath": "C:\\Users\\egrim\\Documents\\projet codage\\Portfolio\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{DE064A6F-E798-4333-8D1D-909583684A50}|Portfolio.vbproj|c:\\users\\egrim\\documents\\projet codage\\portfolio\\css\\stylecss.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
-      "RelativeMoniker": "D:0:0:{DE064A6F-E798-4333-8D1D-909583684A50}|Portfolio.vbproj|solutionrelative:css\\stylecss.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
+      "AbsoluteMoniker": "D:0:0:{DE064A6F-E798-4333-8D1D-909583684A50}|Portfolio.vbproj|C:\\Users\\egrim\\Documents\\projet codage\\Portfolio\\htmlpage1.html||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{DE064A6F-E798-4333-8D1D-909583684A50}|Portfolio.vbproj|solutionrelative:htmlpage1.html||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{DE064A6F-E798-4333-8D1D-909583684A50}|Portfolio.vbproj|c:\\users\\egrim\\documents\\projet codage\\portfolio\\htmlpage1.html||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{DE064A6F-E798-4333-8D1D-909583684A50}|Portfolio.vbproj|solutionrelative:htmlpage1.html||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+      "AbsoluteMoniker": "D:0:0:{DE064A6F-E798-4333-8D1D-909583684A50}|Portfolio.vbproj|c:\\users\\egrim\\documents\\projet codage\\portfolio\\css\\stylecss.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
+      "RelativeMoniker": "D:0:0:{DE064A6F-E798-4333-8D1D-909583684A50}|Portfolio.vbproj|solutionrelative:css\\stylecss.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
     }
   ],
   "DocumentGroupContainers": [
@@ -18,7 +18,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 9,
+          "SelectedChildIndex": 10,
           "Children": [
             {
               "$type": "Bookmark",
@@ -58,7 +58,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 1,
               "Title": "StyleCss.css",
               "DocumentMoniker": "C:\\Users\\egrim\\Documents\\projet codage\\Portfolio\\css\\StyleCss.css",
               "RelativeDocumentMoniker": "css\\StyleCss.css",
@@ -71,13 +71,13 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 0,
               "Title": "HtmlPage1.html",
               "DocumentMoniker": "C:\\Users\\egrim\\Documents\\projet codage\\Portfolio\\HtmlPage1.html",
               "RelativeDocumentMoniker": "HtmlPage1.html",
               "ToolTip": "C:\\Users\\egrim\\Documents\\projet codage\\Portfolio\\HtmlPage1.html",
               "RelativeToolTip": "HtmlPage1.html",
-              "ViewState": "AgIAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABIAAAAKAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001512|",
               "WhenOpened": "2025-12-20T10:42:15.36Z",
               "EditorCaption": ""

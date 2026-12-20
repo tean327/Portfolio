@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Etan Grimault — Low-level and game programming</title>
+    <meta name="description"
+        content="Etan Grimault (tean327), computer science student in Paris. Low-level programming, a C++ and OpenGL game engine, and open source projects pulled live from GitHub.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=Caveat:wght@600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/index.css">
+</head>
+
+<body>
+
+    <header class="bar">
+        <div class="wrap">
+            <a class="brand" href="#top">Etan Grimault</a>
+            <nav aria-label="Primary">
+                <a class="hide-sm" href="#work">Work</a>
+                <a class="hide-sm" href="#stack">Stack</a>
+                <a class="hide-sm" href="#about">About</a>
+                <a href="#contact">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="top">
+        <div class="wrap hero">
+            <div class="hero-grid">
+                <h1>Etan <span>Grimault</span></h1>
+                <div>
+
+                    <p class="bio">I study computer science in Paris and build things close to the hardware: engines,
+                        servers and games.</p>
+                    <div class="cta">
+                        <a class="btn primary" href="#work">See the projects</a>
+                        <a class="btn ghost" id="ghLink" href="https://github.com/tean327" target="_blank"
+                            rel="noopener">GitHub: tean327</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="langs" id="langs" hidden>
+                <h2>Languages, by number of repositories. Select one to filter the list below.</h2>
+                <div class="langbar" id="langbar" role="group" aria-label="Language filter"></div>
+                <p class="langhint" id="langhint" aria-live="polite"></p>
+            </div>
+        </div>
+
+        <section class="block" id="work">
+            <div class="wrap">
+                <h2>Work</h2>
+                <p class="sub">Public repositories only. Some of my projects are private, so this is not the full
+                    picture.</p>
+
+                <div class="controls">
+                    <input type="search" id="q" placeholder="Search by name or description"
+                        aria-label="Search repositories">
+                    <span class="count" id="count" aria-live="polite"></span>
+                </div>
+
+                <ul class="repos" id="repos" aria-busy="true">
+                    <li class="skeleton"></li>
+                    <li class="skeleton"></li>
+                    <li class="skeleton"></li>
+                    <li class="skeleton"></li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="block" id="stack">
+            <div class="wrap">
+                <h2>Stack</h2>
+                <p class="sub">What I use day to day, grouped by the kind of work.</p>
+                <ul class="links stack">
+                    <li>
+                        <div><b>Systems and games</b><span>C, C++, OpenGL, C#, Java</span></div>
+                    </li>
+                    <li>
+                        <div><b>Scripting</b><span>Python, JavaScript</span></div>
+                    </li>
+                    <li>
+                        <div><b>Web</b><span>HTML, CSS, Bootstrap, Django, Flask</span></div>
+                    </li>
+                    <li>
+                        <div><b>Data</b><span>SQL, PostgreSQL, SQLite</span></div>
+                    </li>
+                    <li>
+                        <div><b>Tools</b><span>Linux, Git, GitHub, GitLab, VS Code, IntelliJ IDEA, Figma</span></div>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="block" id="about">
+            <div class="wrap about">
+                <div>
+                    <h2
+                        style="font:800 clamp(2rem,5vw,3.25rem)/1 var(--display);letter-spacing:-.03em;margin:0 0 1.25rem">
+                        About</h2>
+                    <p>I study computer science in Paris. In my free time I build projects around low-level programming
+                        and games, and some of them are open source.</p>
+                    <p><strong>Right now:</strong> a full game engine in C++ and OpenGL, and a complete HTTP server
+                        built to learn how the web works underneath.</p>
+                    <p><strong>Next:</strong> hardware and assembly.</p>
+                </div>
+                <div id="contact">
+                    <h2 style="font:700 1.25rem var(--display);margin:0 0 1rem">Find me</h2>
+                    <ul class="links" id="contactLinks">
+                        <li><a href="https://github.com/tean327" target="_blank" rel="noopener">GitHub
+                                <span>github.com/tean327</span></a></li>
+                        <li><a href="https://www.linkedin.com/in/etan-grimault-martinez-973083386/" target="_blank"
+                                rel="noopener">LinkedIn <span>Etan Grimault Martinez</span></a></li>
+                        <li><a href="mailto:egrimaultmartinez@gmail.com">Email
+                                <span>egrimaultmartinez@gmail.com</span></a></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="wrap">
+            <span id="year"></span> Etan Grimault (tean327).
+        </div>
+    </footer>
+
+    <script src="js/index.js"></script>
+</body>
+
+</html>
