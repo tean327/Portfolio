@@ -1,156 +1,313 @@
-(() => {
-    "use strict";
+/**
+ * Fichier : project.js
+ * Rôle : Gérer l'affichage de la page d'un projet
+ */
 
-    const DATA_URL = "json/projects.json";
-    const DATA_FALLBACK = "js/projects.js"; // same data as a script, used when the page is opened by double-click
+// ---------- Constantes ----------
 
-    const $ = (id) => document.getElementById(id);
-    const el = (tag, props = {}, ...kids) => {
-        const n = document.createElement(tag);
-        for (const [k, v] of Object.entries(props)) {
-            if (k === "ariaLabel") n.setAttribute("aria-label", v); else n[k] = v;
-        }
-        kids.forEach((k) => n.append(k));
-        return n;
-    };
-    $("year").textContent = "© " + new Date().getFullYear();
+const contenu = document.getElementById("project");
+const visionneuse = document.getElementById("lightbox");
+const imageAgrandie = document.getElementById("lbImg");
 
-    const slugOf = (p) => p.slug || String(p.name).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-    const safeUrl = (u) => typeof u === "string" && /^https?:\/\//i.test(u.trim()) ? u.trim() : null;
-    const safeImg = (u) => typeof u === "string" && u.trim() && !/^\s*(javascript|data|vbscript):/i.test(u) ? u.trim() : null;
+const couleursLangages = {
+    "JavaScript": "#b08900",
+    "TypeScript": "#2b6cb0",
+    "Python": "#2f6f9f",
+    "Java": "#b3541e",
+    "C++": "#a0306a",
+    "C": "#555e6e",
+    "C#": "#2f7d32",
+    "HTML": "#c4451c",
+    "CSS": "#6b46c1",
+    "Assembly": "#6d5a3a",
+    "SQL": "#3b6ea5"
+};
 
-    const KNOWN = {
-        JavaScript: "#b08900", TypeScript: "#2b6cb0", Python: "#2f6f9f", Java: "#b3541e", Go: "#00859b",
-        Rust: "#a4472b", "C++": "#a0306a", C: "#555e6e", "C#": "#2f7d32", HTML: "#c4451c", CSS: "#6b46c1",
-        Assembly: "#6d5a3a", SQL: "#3b6ea5"
-    };
-    const langColor = (l) => {
-        if (KNOWN[l]) return KNOWN[l];
-        let h = 0; for (const c of l) h = (h * 31 + c.charCodeAt(0)) % 360;
-        return `hsl(${h} 45% 38%)`;
-    };
-    const STATUS = { wip: "In progress", private: "Private" };
+const couleurParDefaut = "#525a7a";
 
-    // ---- Data loading (same logic as the home page) ----
-    function loadScript(src) {
-        return new Promise((resolve, reject) => {
-            const s = document.createElement("script");
-            s.src = src; s.onload = resolve; s.onerror = () => reject(new Error("missing"));
-            document.head.append(s);
-        });
-    }
-    async function readProjects() {
-        if (location.protocol !== "file:") {
-            let r;
-            try { r = await fetch(DATA_URL, { cache: "no-cache" }); }
-            catch (e) { throw new Error("Could not request " + DATA_URL + " (" + e.message + ")."); }
-            if (r.ok) {
-                try { return await r.json(); }
-                catch (e) { throw new Error(DATA_URL + " was found but its JSON is invalid: " + e.message); }
-            }
-            try { await loadScript(DATA_FALLBACK); } catch (e) { /* handled below */ }
-            if (window.PROJECTS) return window.PROJECTS;
-            throw new Error("HTTP " + r.status + " for " + r.url + ".");
-        }
-        await loadScript(DATA_FALLBACK);
-        if (window.PROJECTS) return window.PROJECTS;
-        throw new Error("js/projects.js not found.");
+const statuts = {
+    "wip": "In progress",
+    "private": "Private"
+};
+
+
+/**
+ * Charge les projets et affiche celui demandé dans l'adresse
+ */
+async function chargerProjet() {
+    const reponse = await fetch("json/projects.json", { cache: "no-cache" });
+
+    if (!reponse.ok) throw new Error("Erreur");
+
+    const data = await reponse.json();
+    const projets = data.projects.filter(projet => projet.name);
+
+    const identifiant = new URLSearchParams(window.location.search).get("p");
+    const position = projets.findIndex(projet => creerIdentifiant(projet) === identifiant);
+
+    if (position === -1) {
+        contenu.innerHTML = "";
+        contenu.append(
+            creerLienRetour(),
+            creerElement("p", "state", "Project not found.")
+        );
+        return;
     }
 
-    // ---- Lightbox ----
-    const lb = $("lightbox");
-    function openLightbox(src, alt) {
-        $("lbImg").src = src; $("lbImg").alt = alt || "";
-        lb.showModal();
-    }
-    $("lbClose").addEventListener("click", () => lb.close());
-    lb.addEventListener("click", (e) => { if (e.target === lb) lb.close(); });
+    afficherProjet(projets, position);
+}
 
-    // ---- Rendering ----
-    function render(list, idx) {
-        const p = list[idx];
-        const root = $("project");
-        root.replaceChildren();
-        document.title = p.name + " — Etan Grimault";
-        document.querySelector('meta[name="description"]').content = p.description || p.name;
+// ---------- Outils ----------
 
-        root.append(el("a", { className: "back", href: "index.html#work", textContent: "Back to all projects" }));
-        root.append(el("h1", { textContent: p.name }));
+/**
+ * Crée un élément avec une classe et un texte
+ *
+ * @param {string} balise Le nom de la balise
+ * @param {string} classe La classe de l'élément
+ * @param {string} texte Le texte de l'élément
+ * @returns {HTMLElement} L'élément créé
+ */
+function creerElement(balise, classe = "", texte = "") {
+    const element = document.createElement(balise);
 
-        const meta = el("p", { className: "pmeta" });
-        if (STATUS[p.status]) meta.append(el("span", { className: "tag", textContent: STATUS[p.status] }));
-        if (p.language) {
-            const dot = el("span", { className: "dot" }); dot.style.background = langColor(p.language);
-            meta.append(el("span", {}, dot, p.language));
-        }
-        root.append(meta);
+    if (classe) element.className = classe;
+    element.textContent = texte;
 
-        if (p.description) root.append(el("p", { className: "lead", textContent: p.description }));
+    return element;
+}
 
-        const full = p["full-desc"];
-        if (typeof full === "string" && full.trim()) {
-            const prose = el("div", { className: "prose" });
-            full.split(/\n\s*\n/).forEach((para) => prose.append(el("p", { textContent: para.trim() })));
-            root.append(prose);
-        }
+/**
+ * Transforme le nom d'un projet en identifiant pour l'adresse
+ *
+ * @param {Object} projet Le projet
+ * @returns {string} L'identifiant, par exemple "game-engine"
+ */
+function creerIdentifiant(projet) {
+    if (projet.slug) return projet.slug;
 
-        if (Array.isArray(p.topics) && p.topics.length) {
-            const ul = el("ul", { className: "tags", ariaLabel: "Topics" });
-            p.topics.forEach((t) => ul.append(el("li", { textContent: t })));
-            root.append(ul);
-        }
+    return projet.name
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+}
 
-        // Up to three images: "images": ["img/a.png", { "src": "img/b.png", "alt": "Menu screen" }]
-        const imgs = (Array.isArray(p.images) ? p.images : []).slice(0, 3)
-            .map((i) => typeof i === "string" ? { src: i } : i)
-            .filter((i) => i && safeImg(i.src));
-        if (imgs.length) {
-            const g = el("div", { className: "gallery n" + imgs.length });
-            imgs.forEach((i, n) => {
-                const alt = i.alt || `${p.name}, screenshot ${n + 1}`;
-                const img = el("img", { src: safeImg(i.src), alt, loading: "lazy" });
-                const btn = el("button", { type: "button", ariaLabel: "Enlarge: " + alt }, img);
-                btn.addEventListener("click", () => openLightbox(img.src, alt));
-                img.addEventListener("error", () => btn.remove()); // missing file: hide it instead of showing a broken icon
-                g.append(btn);
-            });
-            root.append(g);
-        }
+/**
+ * Crée le lien de retour vers la liste des projets
+ *
+ * @returns {HTMLAnchorElement} Le lien
+ */
+function creerLienRetour() {
+    const retour = creerElement("a", "back", "Back to all projects");
+    retour.href = "index.html#work";
 
-        const url = safeUrl(p.url);
-        if (url) {
-            root.append(el("div", { className: "pactions" },
-                el("a", { className: "btn primary", href: url, target: "_blank", rel: "noopener", textContent: "View the code on GitHub" })));
-        }
+    return retour;
+}
 
-        if (list.length > 1) {
-            const nav = el("nav", { className: "pnav", ariaLabel: "Other projects" });
-            const mk = (q, label, cls) => el("a", { className: cls, href: "project.html?p=" + encodeURIComponent(slugOf(q)) },
-                el("small", { textContent: label }), el("b", { textContent: q.name }));
-            if (idx > 0) nav.append(mk(list[idx - 1], "Previous project", "prev"));
-            if (idx < list.length - 1) nav.append(mk(list[idx + 1], "Next project", "next"));
-            if (nav.children.length) root.append(nav);
-        }
+// ---------- Affichage ----------
+
+/**
+ * Affiche la page d'un projet
+ *
+ * @param {Array} projets Tableau de tous les projets
+ * @param {number} position Position du projet à afficher
+ */
+function afficherProjet(projets, position) {
+    const projet = projets[position];
+
+    document.title = projet.name + " — Etan Grimault";
+    document.querySelector('meta[name="description"]').content = projet.description || projet.name;
+
+    contenu.innerHTML = "";
+    contenu.append(creerLienRetour(), creerElement("h1", "", projet.name));
+
+    afficherInfos(projet);
+
+    if (projet.description) {
+        contenu.append(creerElement("p", "lead", projet.description));
     }
 
-    function showMessage(title, msg) {
-        $("project").replaceChildren(
-            el("a", { className: "back", href: "index.html#work", textContent: "Back to all projects" }),
-            el("p", { className: "state" }, el("strong", { textContent: title + " " }), msg));
+    afficherDetails(projet);
+    afficherSujets(projet);
+    afficherImages(projet);
+    afficherLienCode(projet);
+    afficherNavigation(projets, position);
+}
+
+/**
+ * Affiche le statut et le langage du projet
+ *
+ * @param {Object} projet Le projet
+ */
+function afficherInfos(projet) {
+    const infos = creerElement("p", "pmeta");
+
+    if (statuts[projet.status]) {
+        infos.append(creerElement("span", "tag", statuts[projet.status]));
     }
 
-    async function init() {
-        try {
-            const data = await readProjects();
-            const list = (Array.isArray(data) ? data : data.projects || []).filter((p) => p && p.name);
-            const wanted = new URLSearchParams(location.search).get("p");
-            const idx = list.findIndex((p) => slugOf(p) === wanted);
-            if (idx === -1) return showMessage("Project not found.", "The address may be wrong, or the project was renamed.");
-            render(list, idx);
-        } catch (e) {
-            console.error(e);
-            showMessage("Couldn't load the project.", e.message);
-        }
+    if (projet.language) {
+        const langage = creerElement("span");
+        const point = creerElement("span", "dot");
+        point.style.background = couleursLangages[projet.language] || couleurParDefaut;
+
+        langage.append(point, projet.language);
+        infos.append(langage);
     }
-    init();
-})();
+
+    contenu.append(infos);
+}
+
+/**
+ * Affiche la description longue, un paragraphe par bloc de texte
+ *
+ * @param {Object} projet Le projet
+ */
+function afficherDetails(projet) {
+    const texte = projet["full-desc"];
+
+    if (!texte) return;
+
+    const bloc = creerElement("div", "prose");
+
+    texte.split(/\n\s*\n/).forEach(paragraphe => {
+        bloc.append(creerElement("p", "", paragraphe.trim()));
+    });
+
+    contenu.append(bloc);
+}
+
+/**
+ * Affiche les sujets du projet
+ *
+ * @param {Object} projet Le projet
+ */
+function afficherSujets(projet) {
+    if (!projet.topics || projet.topics.length === 0) return;
+
+    const liste = creerElement("ul", "tags");
+    liste.setAttribute("aria-label", "Topics");
+
+    projet.topics.forEach(sujet => liste.append(creerElement("li", "", sujet)));
+
+    contenu.append(liste);
+}
+
+/**
+ * Affiche jusqu'à trois images du projet
+ *
+ * @param {Object} projet Le projet
+ */
+function afficherImages(projet) {
+    // Les chemins vides sont ignorés
+    const images = (projet.images || []).filter(source => source).slice(0, 3);
+
+    if (images.length === 0) return;
+
+    const galerie = creerElement("div", "gallery n" + images.length);
+
+    images.forEach((source, i) => {
+        const image = document.createElement("img");
+        image.src = source;
+        image.alt = projet.name + ", screenshot " + (i + 1);
+        image.loading = "lazy";
+
+        const bouton = creerElement("button");
+        bouton.type = "button";
+        bouton.setAttribute("aria-label", "Enlarge: " + image.alt);
+        bouton.append(image);
+
+        bouton.addEventListener("click", () => ouvrirImage(image));
+        // Image introuvable : on retire le bouton
+        image.addEventListener("error", () => bouton.remove());
+
+        galerie.append(bouton);
+    });
+
+    contenu.append(galerie);
+}
+
+/**
+ * Affiche le bouton vers le code du projet
+ *
+ * @param {Object} projet Le projet
+ */
+function afficherLienCode(projet) {
+    if (!projet.url) return;
+
+    const bloc = creerElement("div", "pactions");
+
+    const lien = creerElement("a", "btn primary", "View the code on GitHub");
+    lien.href = projet.url;
+    lien.target = "_blank";
+    lien.rel = "noopener";
+
+    bloc.append(lien);
+    contenu.append(bloc);
+}
+
+/**
+ * Affiche les liens vers les projets précédent et suivant
+ *
+ * @param {Array} projets Tableau de tous les projets
+ * @param {number} position Position du projet affiché
+ */
+function afficherNavigation(projets, position) {
+    if (projets.length < 2) return;
+
+    const navigation = creerElement("nav", "pnav");
+    navigation.setAttribute("aria-label", "Other projects");
+
+    if (position > 0) {
+        navigation.append(creerLienProjet(projets[position - 1], "Previous project", "prev"));
+    }
+
+    if (position < projets.length - 1) {
+        navigation.append(creerLienProjet(projets[position + 1], "Next project", "next"));
+    }
+
+    contenu.append(navigation);
+}
+
+/**
+ * Crée un lien de navigation vers un autre projet
+ *
+ * @param {Object} projet Le projet visé
+ * @param {string} libelle Le texte au-dessus du nom
+ * @param {string} classe La classe du lien
+ * @returns {HTMLAnchorElement} Le lien
+ */
+function creerLienProjet(projet, libelle, classe) {
+    const lien = creerElement("a", classe);
+    lien.href = "project.html?p=" + encodeURIComponent(creerIdentifiant(projet));
+
+    lien.append(
+        creerElement("small", "", libelle),
+        creerElement("b", "", projet.name)
+    );
+
+    return lien;
+}
+
+
+/**
+ * Ouvre une image en grand
+ *
+ * @param {HTMLImageElement} image L'image cliquée
+ */
+function ouvrirImage(image) {
+    imageAgrandie.src = image.src;
+    imageAgrandie.alt = image.alt;
+    visionneuse.showModal();
+}
+
+document.getElementById("lbClose").addEventListener("click", () => visionneuse.close());
+
+visionneuse.addEventListener("click", event => {
+    if (event.target === visionneuse) visionneuse.close();
+});
+
+
+document.getElementById("year").textContent = "© " + new Date().getFullYear();
+chargerProjet();

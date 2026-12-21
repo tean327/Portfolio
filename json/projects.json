@@ -6,7 +6,8 @@
             "language": "C++",
             "status": "wip",
             "images": [
-                "img/3DMotor.pngs"
+                "img/3DMotor.png",
+                "img/OpenGL.png"
             ],
             "url": "https://github.com/tean327/3DMotor",
             "topics": [

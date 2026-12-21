@@ -1,195 +1,271 @@
-(() => {
-  "use strict";
+/**
+ * Fichier : index.js
+ * Rôle : Gérer l'affichage des projets sur la page d'accueil
+ */
 
-  // ---- Settings you can edit ----
-  const DATA_URL = "json/projects.json";   // path is relative to index.html
-  const DATA_FALLBACK = "js/projects.js"; // same data as a script, used when the page is opened by double-click
-  // --------------------------------
+// ---------- Constantes ----------
 
-  const $ = (id) => document.getElementById(id);
-  const state = { repos: [], lang: null };
-  const nf = new Intl.NumberFormat("en");
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const champRecherche = document.getElementById("q");
+const listeProjets = document.getElementById("repos");
+const compteur = document.getElementById("count");
+const barreLangages = document.getElementById("langbar");
+const aideLangage = document.getElementById("langhint");
 
-  $("year").textContent = "© " + new Date().getFullYear();
+const couleursLangages = {
+  "JavaScript": "#b08900",
+  "TypeScript": "#2b6cb0",
+  "Python": "#2f6f9f",
+  "Java": "#b3541e",
+  "C++": "#a0306a",
+  "C": "#555e6e",
+  "C#": "#2f7d32",
+  "HTML": "#c4451c",
+  "CSS": "#6b46c1",
+  "Assembly": "#6d5a3a",
+  "SQL": "#3b6ea5"
+};
 
-  // Stable color per language
-  const KNOWN = {
-    JavaScript: "#b08900", TypeScript: "#2b6cb0", Python: "#2f6f9f", Java: "#b3541e", Go: "#00859b",
-    Rust: "#a4472b", "C++": "#a0306a", C: "#555e6e", "C#": "#2f7d32", HTML: "#c4451c", CSS: "#6b46c1",
-    Shell: "#3f7f3f", Kotlin: "#7b4fd0", Swift: "#d1471f", PHP: "#5b6aa8", Ruby: "#a8222f", Vue: "#2f8a64",
-    Dart: "#0f7ea8", Assembly: "#6d5a3a", SQL: "#3b6ea5", Lua: "#2c2c7a"
-  };
-  const langColor = (l) => {
-    if (KNOWN[l]) return KNOWN[l];
-    let h = 0; for (const c of l) h = (h * 31 + c.charCodeAt(0)) % 360;
-    return `hsl(${h} 45% 38%)`;
-  };
+const couleurParDefaut = "#525a7a";
 
-  // Project page address: project.html?p=<slug>. The slug is "slug" in the JSON, or the name in lowercase with hyphens.
-  const slugOf = (p) => p.slug || String(p.name).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+// ---------- Variables ----------
 
-  const el = (tag, props = {}, ...kids) => {
-    const n = Object.assign(document.createElement(tag), props);
-    kids.forEach((k) => n.append(k));
-    return n;
-  };
+let projets = [];
+let langageChoisi = null;
 
-  // ---- Loading the data ----
-  function loadScript(src) {
-    return new Promise((resolve, reject) => {
-      const s = document.createElement("script");
-      s.src = src; s.onload = resolve; s.onerror = () => reject(new Error("missing"));
-      document.head.append(s);
-    });
-  }
+// ---------- Chargement ----------
 
-  async function readProjects() {
-    // Servi en http(s) : lire le fichier JSON.
-    if (location.protocol !== "file:") {
-      let r;
-      try {
-        r = await fetch(DATA_URL, { cache: "no-cache" });
-      } catch (e) {
-        throw new Error("Requête impossible vers " + DATA_URL + " (" + e.message + ").");
-      }
-      if (r.ok) {
-        try {
-          return await r.json();
-        } catch (e) {
-          // Le fichier existe mais n'est pas du JSON valide (virgule en trop, guillemets, etc.)
-          throw new Error(DATA_URL + " est trouvé mais le JSON est invalide : " + e.message);
-        }
-      }
-      console.warn(DATA_URL + " : HTTP " + r.status + " (" + r.url + ")");
-      // On tente quand même le fichier de secours ci-dessous.
-      try { await loadScript(DATA_FALLBACK); } catch (e) { /* géré plus bas */ }
-      if (window.PROJECTS) return window.PROJECTS;
-      throw new Error("HTTP " + r.status + " sur " + r.url + ". Le fichier n'est pas à cet endroit : il doit être dans le même dossier que index.html, et le serveur doit être lancé depuis ce dossier.");
+/**
+ * Charge les projets à partir du fichier json
+ */
+async function chargerProjets() {
+  const reponse = await fetch("json/projects.json", { cache: "no-cache" });
+
+  if (!reponse.ok) throw new Error("Erreur");
+
+  const data = await reponse.json();
+
+  projets = data.projects.filter(projet => projet.name);
+
+  // Les projets mis en avant passent en premier
+  projets.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
+
+  afficherLangages();
+  afficherProjets(projets);
+}
+
+// ---------- Outils ----------
+
+/**
+ * Transforme le nom d'un projet en identifiant pour l'adresse
+ *
+ * @param {Object} projet Le projet
+ * @returns {string} L'identifiant, par exemple "game-engine"
+ */
+function creerIdentifiant(projet) {
+  if (projet.slug) return projet.slug;
+
+  return projet.name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/**
+ * Transforme une date en texte relatif
+ *
+ * @param {string} date La date du projet
+ * @returns {string} Par exemple "3 days ago"
+ */
+function calculerAnciennete(date) {
+  const format = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+  const jours = Math.round((Date.parse(date) - Date.now()) / 86400000);
+
+  if (Math.abs(jours) < 31) return format.format(jours, "day");
+  if (Math.abs(jours) < 365) return format.format(Math.round(jours / 30), "month");
+
+  return format.format(Math.round(jours / 365), "year");
+}
+
+// ---------- Barre des langages ----------
+
+/**
+ * Affiche un bouton par langage, proportionnel au nombre de projets
+ */
+function afficherLangages() {
+  const totaux = {};
+
+  projets.forEach(projet => {
+    if (projet.language && !projet.fork) {
+      totaux[projet.language] = (totaux[projet.language] || 0) + 1;
     }
-    // Ouvert depuis le disque : fetch() est bloqué, mais un <script> classique charge.
-    await loadScript(DATA_FALLBACK);
-    if (window.PROJECTS) return window.PROJECTS;
-    throw new Error("js/projects.js introuvable.");
+  });
+
+  const langages = Object.entries(totaux).sort((a, b) => b[1] - a[1]);
+
+  if (langages.length === 0) return;
+
+  barreLangages.innerHTML = "";
+
+  langages.forEach(([langage, total]) => {
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.textContent = langage + " " + total;
+    bouton.style.flexGrow = total;
+    bouton.style.flexBasis = "0";
+    bouton.style.background = couleursLangages[langage] || couleurParDefaut;
+    bouton.setAttribute("aria-pressed", "false");
+
+    bouton.addEventListener("click", () => choisirLangage(langage, bouton));
+
+    barreLangages.append(bouton);
+  });
+
+  document.getElementById("langs").hidden = false;
+}
+
+/**
+ * Active ou désactive le filtre sur un langage
+ *
+ * @param {string} langage Le langage cliqué
+ * @param {HTMLButtonElement} boutonClique Le bouton cliqué
+ */
+function choisirLangage(langage, boutonClique) {
+  langageChoisi = langageChoisi === langage ? null : langage;
+
+  barreLangages.querySelectorAll("button").forEach(bouton => {
+    bouton.setAttribute("aria-pressed", bouton === boutonClique && langageChoisi !== null);
+  });
+
+  aideLangage.textContent = langageChoisi
+    ? "Showing " + langageChoisi + " only. Select it again to clear."
+    : "";
+
+  afficherProjets(filtrerProjets());
+
+  if (langageChoisi) {
+    document.getElementById("work").scrollIntoView();
+  }
+}
+
+// ---------- Affichage des projets ----------
+
+/**
+ * Affiche la liste des projets reçus
+ *
+ * @param {Array} liste Tableau de projets
+ */
+function afficherProjets(liste) {
+  listeProjets.innerHTML = "";
+  listeProjets.setAttribute("aria-busy", "false");
+
+  compteur.textContent = liste.length + (liste.length === 1 ? " repository" : " repositories");
+
+  if (liste.length === 0) {
+    const message = document.createElement("li");
+    message.classList.add("state");
+    message.textContent = "No repositories match.";
+
+    listeProjets.append(message);
+    return;
   }
 
-  async function load() {
-    try {
-      const data = await readProjects();
-      const list = Array.isArray(data) ? data : data.projects;
-      if (!Array.isArray(list)) throw new Error("format");
-      // Accept "pushed" or "updated" for the last-activity date
-      state.repos = list.filter((p) => p && p.name).map((p) => ({ ...p, pushed: p.pushed || p.updated, created: p.created || p.pushed || p.updated }));
-      renderLangs();
-      renderRepos();
-    } catch (e) {
-      renderError(e.message);
-    }
+  liste.forEach(projet => listeProjets.append(creerLigne(projet)));
+}
+
+/**
+ * Crée la ligne d'un projet
+ *
+ * @param {Object} projet Le projet à afficher
+ * @returns {HTMLLIElement} La ligne prête à être ajoutée
+ */
+function creerLigne(projet) {
+  const ligne = document.createElement("li");
+  ligne.classList.add("repo");
+
+  const lien = document.createElement("a");
+  lien.classList.add("row");
+  lien.href = "project.html?p=" + encodeURIComponent(creerIdentifiant(projet));
+
+  const nom = document.createElement("span");
+  nom.classList.add("name");
+  nom.textContent = projet.name;
+
+  const etiquettes = [];
+  if (projet.featured) etiquettes.push("featured");
+  if (projet.fork) etiquettes.push("fork");
+  if (projet.archived) etiquettes.push("archived");
+  if (projet.status === "wip") etiquettes.push("in progress");
+  if (projet.status === "private") etiquettes.push("private");
+
+  etiquettes.forEach(texte => {
+    const etiquette = document.createElement("small");
+    etiquette.textContent = texte;
+    nom.append(etiquette);
+  });
+
+  const description = document.createElement("p");
+  description.classList.add("desc");
+  description.textContent = projet.description || "No description yet.";
+
+  const infos = document.createElement("span");
+  infos.classList.add("meta");
+
+  if (projet.language) {
+    const langage = document.createElement("span");
+
+    const point = document.createElement("span");
+    point.classList.add("dot");
+    point.style.background = couleursLangages[projet.language] || couleurParDefaut;
+
+    langage.append(point, projet.language);
+    infos.append(langage);
   }
 
-  // ---- Language bar ----
-  function renderLangs() {
-    const counts = {};
-    state.repos.filter((r) => !r.fork && r.language).forEach((r) => counts[r.language] = (counts[r.language] || 0) + 1);
-    const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
-    if (!entries.length) return;
-    const bar = $("langbar");
-    bar.replaceChildren();
-    entries.forEach(([lang, n]) => {
-      const b = el("button", { type: "button", textContent: `${lang} ${n}` });
-      b.style.flexGrow = n; b.style.flexBasis = "0"; b.style.background = langColor(lang);
-      b.title = `${lang}: ${n} repositor${n === 1 ? "y" : "ies"}`;
-      b.setAttribute("aria-pressed", "false");
-      b.addEventListener("click", () => {
-        state.lang = state.lang === lang ? null : lang;
-        bar.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b && state.lang !== null)));
-        $("langhint").textContent = state.lang ? `Showing ${state.lang} only. Select it again to clear.` : "";
-        renderRepos();
-        if (state.lang) $("work").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
-      });
-      bar.append(b);
-    });
-    $("langs").hidden = false;
+  if (projet.stars) {
+    const etoiles = document.createElement("span");
+    etoiles.classList.add("stars");
+    etoiles.textContent = "★ " + projet.stars;
+    infos.append(etoiles);
   }
 
-  // ---- Repository list ----
-  function renderRepos() {
-    const q = $("q").value.trim().toLowerCase();
-    // Sort menu and fork checkbox are optional: without them, the JSON order is kept and every entry is shown.
-    const sort = $("sort") ? $("sort").value : "json";
-    const forks = $("forks") ? $("forks").checked : true;
+  const date = projet.pushed || projet.updated;
 
-    const list = state.repos.filter((r) =>
-      (forks || !r.fork) &&
-      (!state.lang || r.language === state.lang) &&
-      (!q || (r.name + " " + (r.description || "") + " " + (r.topics || []).join(" ")).toLowerCase().includes(q))
-    );
-
-    const time = (d) => Date.parse(d) || 0;
-    const cmp = {
-      json: () => 0,
-      pushed: (a, b) => time(b.pushed) - time(a.pushed),
-      stars: (a, b) => (b.stars || 0) - (a.stars || 0),
-      created: (a, b) => time(b.created) - time(a.created),
-      name: (a, b) => a.name.localeCompare(b.name)
-    }[sort];
-    // Entries with "featured": true always come first
-    list.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || cmp(a, b));
-
-    const ul = $("repos");
-    ul.setAttribute("aria-busy", "false");
-    ul.replaceChildren();
-    $("count").textContent = `${list.length} ${list.length === 1 ? "repository" : "repositories"}`;
-
-    if (!list.length) {
-      ul.append(el("li", { className: "state" }, el("strong", { textContent: "No repositories match. " }), "Clear the search, pick another language, or include forks."));
-      return;
-    }
-
-    const rel = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
-    const ago = (d) => {
-      const days = Math.round((time(d) - Date.now()) / 864e5);
-      if (Math.abs(days) < 31) return rel.format(days, "day");
-      if (Math.abs(days) < 365) return rel.format(Math.round(days / 30), "month");
-      return rel.format(Math.round(days / 365), "year");
-    };
-
-    list.forEach((r) => {
-      const name = el("span", { className: "name", textContent: r.name });
-      if (r.featured) name.append(el("small", { textContent: "featured" }));
-      if (r.fork) name.append(el("small", { textContent: "fork" }));
-      if (r.archived) name.append(el("small", { textContent: "archived" }));
-      if (r.status === "wip") name.append(el("small", { textContent: "in progress" }));
-      if (r.status === "private") name.append(el("small", { textContent: "private" }));
-
-      const meta = el("span", { className: "meta" });
-      if (r.language) {
-        const d = el("span", { className: "dot" }); d.style.background = langColor(r.language);
-        meta.append(el("span", {}, d, r.language));
-      }
-      if (r.stars) meta.append(el("span", { className: "stars", textContent: "★ " + nf.format(r.stars) }));
-      if (time(r.pushed)) meta.append(el("span", { textContent: "Updated " + ago(r.pushed) }));
-
-      const desc = el("p", { className: "desc", textContent: r.description || "No description yet." });
-      const href = "project.html?p=" + encodeURIComponent(slugOf(r));
-
-      const li = el("li", { className: "repo" });
-      li.append(el("a", { className: "row", href }, name, desc, meta));
-      ul.append(li);
-    });
+  if (date) {
+    const miseAJour = document.createElement("span");
+    miseAJour.textContent = "Updated " + calculerAnciennete(date);
+    infos.append(miseAJour);
   }
 
-  function renderError(detail) {
-    console.error("Chargement des projets :", detail);
-    const ul = $("repos");
-    ul.setAttribute("aria-busy", "false");
-    const msg = detail === "format"
-      ? 'projects.json doit être une liste de projets, ou un objet avec une clé "projects".'
-      : detail;
-    ul.replaceChildren(el("li", { className: "state" }, el("strong", { textContent: "Impossible de charger les projets. " }), msg));
-    $("count").textContent = "";
-  }
+  lien.append(nom, description, infos);
+  ligne.append(lien);
 
-  ["q", "sort", "forks"].forEach((id) => { const n = $(id); if (n) n.addEventListener("input", renderRepos); });
-  load();
-})();
+  return ligne;
+}
+
+
+/**
+ * Filtre les projets selon la recherche et le langage choisi
+ *
+ * @returns {Array} Les projets correspondants
+ */
+function filtrerProjets() {
+  const recherche = champRecherche.value.trim().toLowerCase();
+
+  return projets.filter(projet => {
+    const texte = [projet.name, projet.description, ...(projet.topics || [])].join(" ").toLowerCase();
+
+    return texte.includes(recherche) &&
+      (!langageChoisi || projet.language === langageChoisi);
+  });
+}
+
+champRecherche.addEventListener("input", () => {
+  afficherProjets(filtrerProjets());
+});
+
+// ---------- Démarrage ----------
+
+document.getElementById("year").textContent = "© " + new Date().getFullYear();
+chargerProjets();

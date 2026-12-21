@@ -1,18 +1,18 @@
 :root {
-    --bg: #eef0f6;
-    --surface: #f7f8fc;
-    --ink: #1a1b26;
-    --muted: #525a7a;
-    --rule: #cdd2e2;
-    --accent: #d4123f;
-    --accent-ink: #ffffff;
-    --hand: #c2185b;
-    --star: #a8650d;
+    --bg: #16161e;
+    --surface: #1f2335;
+    --ink: #c8d3f5;
+    --muted: #8f9bc7;
+    --rule: #2f3549;
+    --accent: #f43f5e;
+    --accent-ink: #16161e;
+    --hand: #ff9bce;
+    --star: #e5a64a;
     --display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
     --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
     --script: "Caveat", "Segoe Script", "Bradley Hand", cursive;
     --wrap: 1120px;
-    color-scheme: light;
+    color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -113,20 +113,6 @@ nav a:hover {
     text-underline-offset: 4px;
 }
 
-.theme-btn {
-    font: inherit;
-    font-size: .9rem;
-    color: var(--ink);
-    background: none;
-    border: 1px solid var(--rule);
-    border-radius: 999px;
-    padding: .3rem .85rem;
-    cursor: pointer;
-}
-
-.theme-btn:hover {
-    border-color: var(--ink);
-}
 
 /* Hero */
 .hero {
